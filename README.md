@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vajeh / واژه
+Persian word game. Next.js App Router + TypeScript + self-hosted Vazirmatn + Neon PostgreSQL / Drizzle. Working name.
 
-## Getting Started
+## Run
+Node 22+; npm ci; npm run dev. npm run build produces a Vercel-compatible app.
+Run npm test and npm run lint before pushing.
 
-First, run the development server:
+## Current implementation
+Playable offline practice with a small original development pack, Persian normalization, duplicate-letter evaluation, category/length selection, six attempts, 60-second deadline, local session recovery, definitions after play, result copying, responsive monochrome glass UI.
+Production service worker caches the shell and static assets after first online load. Development intentionally does not register it.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Online matches, login, billing and Bluetooth are not enabled yet. No fabricated players or rankings. The schema is a foundation, not a complete online backend.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database
+Set DATABASE_URL (pooled Neon URL) in .env.local and Vercel. CLI commands need this environment variable explicitly loaded (for example node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate).
+npm run db:generate creates reviewed SQL migrations; npm run db:migrate applies them. Never put database credentials in client code.
+Neon HTTP driver used for short queries; money and admission operations must use a single atomic SQL statement or supported transaction API, not unsupported interactive HTTP transactions.
+Schema contains users, dictionary, matches, rounds, round plays, wallets, token ledger, purchase records. Authentication and authorization must be implemented before exposing any match/wallet mutations.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Agreed rules
+Android via Bazaar/Myket; iPhone via web. Android-only Bluetooth prototype.
+Six shared words per match, each player plays all six; each chooses three categories/lengths.
+24-hour turn deadline; missing it forfeits the match. 60 seconds once a round starts.
+Four active matches free; entering each additional match costs tokens. Every active match counts toward capacity.
+Fewer guesses give more points, hints reduce points. Exact formula and hint stages/prices deferred.
+Web users cannot earn/buy/spend tokens at launch. Leagues later.
+Offline/Bluetooth play is unranked and cannot mint valuable currency.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Important match design issue
+Do not reveal a shared answer/definition to the first player before the opponent completes that same word. The requested immediate definition reveal can leak the answer. This requires an explicit product decision before online implementation.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Remaining launch work
+Connect Neon; apply migrations; choose auth and implement sessions/authorization/rate limits.
+Implement atomic match admission, server deadlines, idempotent guesses/hints, forfeits and scoring.
+Verify dictionary provenance; import/clean data; curate answer words and categories.
+Native Android shell, offline storage, Bluetooth real-device prototype, separate store billing integrations with server receipt verification.
+Scoring, hint ladder, prices and auth remain intentionally undecided.
+Serverless first. Backend rewrite is not required by scale alone.

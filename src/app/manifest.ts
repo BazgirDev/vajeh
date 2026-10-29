@@ -1,0 +1,2 @@
+import type { MetadataRoute } from 'next';
+export default function manifest():MetadataRoute.Manifest {return {name:'واژه؛ بازی کلمات فارسی',short_name:'واژه',lang:'fa',dir:'rtl',start_url:'/',display:'standalone',background_color:'#101113',theme_color:'#101113',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]};}

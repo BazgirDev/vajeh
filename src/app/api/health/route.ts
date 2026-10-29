@@ -1,0 +1,1 @@
+export function GET(){return Response.json({status:'ok',databaseConfigured:Boolean(process.env.DATABASE_URL),onlinePlayEnabled:false},{headers:{'Cache-Control':'no-store'}});}
