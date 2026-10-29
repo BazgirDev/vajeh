@@ -1,0 +1,11 @@
+import {chromium} from '@playwright/test';
+(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto('http://localhost:3000');await page.getByRole('button',{name:'۶',exact:true}).click();await page.getByRole('button',{name:'شروع تمرین'}).click();
+for(const letter of 'پروانه')await page.getByRole('button',{name:letter,exact:true}).click();await page.getByRole('button',{name:'ثبت',exact:true}).click();
+await page.getByText('حشره‌ای با دو جفت بال که اغلب رنگارنگ‌اند.').waitFor();
+await page.screenshot({path:'artifacts/desktop.png',fullPage:true});
+await page.setViewportSize({width:390,height:844});await page.screenshot({path:'artifacts/mobile.png',fullPage:true});
+if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('mobile overflow');
+await page.reload();await page.getByText('حشره‌ای با دو جفت بال که اغلب رنگارنگ‌اند.').waitFor();
+await page.waitForFunction(()=>navigator.serviceWorker.controller);await page.context().setOffline(true);await page.reload();await page.getByRole('heading',{name:'چه خوب پیدایش کردی!'}).waitFor();
+if(errors.length)throw Error(errors.join('\n'));console.log('PASS: desktop/mobile, solve, definition, restored session, offline reload, no runtime errors');}finally{await browser.close();}})();
